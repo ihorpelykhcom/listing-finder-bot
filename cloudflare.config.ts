@@ -1,6 +1,6 @@
 import { bindings, defineConfig } from 'cf/config';
 
-const botId = process.env.BOT_ID ?? 'listing-finder-bot';
+const botId = 'listing-finder-bot';
 const publicUrl = process.env.PUBLIC_URL ?? 'https://bot.example.com';
 const botDomain = process.env.BOT_DOMAIN;
 const adminIds = process.env.ADMIN_IDS ?? '8331424769';

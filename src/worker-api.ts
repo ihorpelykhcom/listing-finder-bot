@@ -10,7 +10,7 @@ interface ApiBackedEnv extends Record<string, unknown> {
 function wrapEnv(env: ApiBackedEnv): Record<string, unknown> {
   const backendApiUrl = String(env.BACKEND_API_URL || 'https://demo.api.ihorcore.com').replace(/\/+$/, '');
   const internalApiSecret = String(env.INTERNAL_API_SECRET || '');
-  const botId = String(env.BOT_ID || 'listing-finder-bot');
+  const botId = 'listing-finder-bot';
 
   return {
     ...env,
