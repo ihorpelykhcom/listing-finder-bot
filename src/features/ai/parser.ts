@@ -154,6 +154,27 @@ export function createAiSearchParser(config: AppConfig): AiSearchParser {
       ].join('\n');
 
       try {
+        const { callBackendAI } = await import('../../shared/ai-client.ts');
+        const backendResp = await callBackendAI(
+          config,
+          {
+            bot: 'listing-finder-bot',
+            model: config.aiModel,
+            messages: [
+              { role: 'system', content: systemPrompt },
+              { role: 'user', content: query },
+            ],
+            temperature: 0.25,
+            maxTokens: 550,
+            enableThinking: false,
+          },
+          AI_TIMEOUT_MS,
+        );
+        if (backendResp) {
+          const parsed = parseAiRecommendation(backendResp.content, allListings.map((l) => l.id), knownDistricts);
+          return parsed || fallback();
+        }
+
         const response = await fetch(`${config.aiBaseUrl}/chat/completions`, {
           method: 'POST',
           signal: AbortSignal.timeout(AI_TIMEOUT_MS),

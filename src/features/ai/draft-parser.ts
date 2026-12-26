@@ -68,13 +68,30 @@ export async function parseListingDraftWithAi(
   rawText: string,
   knownDistricts: string[] = [],
 ): Promise<AdminDraft> {
-  if (!config.nvidiaApiKey) return fallbackDraftFromText(rawText, knownDistricts);
+  if (!config.backendApiUrl && !config.nvidiaApiKey) return fallbackDraftFromText(rawText, knownDistricts);
   const prompt = [
     'Витягни структуровані поля оголошення нерухомості з тексту.',
     'Поверни ТІЛЬКИ валідний JSON:',
     '{"dealType":"rent"|"buy","propertyType":"apartment"|"house","title":string,"city":string,"district":string,"rooms":number,"areaSqm":number,"floorInfo":string,"priceUsd":number,"metro":string,"petsAllowed":boolean,"hasGenerator":boolean,"nearMetro":boolean,"description":string}',
   ].join('\n');
   try {
+    const { callBackendAI } = await import('../../shared/ai-client.ts');
+    const backendResp = await callBackendAI(
+      config,
+      {
+        bot: 'listing-finder-bot',
+        model: config.aiModel,
+        messages: [{ role: 'system', content: prompt }, { role: 'user', content: rawText }],
+        temperature: 0.1,
+        maxTokens: 450,
+        enableThinking: false,
+      },
+      AI_DRAFT_TIMEOUT_MS,
+    );
+    if (backendResp) {
+      return parseDraftJson(backendResp.content) ?? fallbackDraftFromText(rawText, knownDistricts);
+    }
+
     const response = await fetch(`${config.aiBaseUrl}/chat/completions`, {
       method: 'POST',
       signal: AbortSignal.timeout(AI_DRAFT_TIMEOUT_MS),
